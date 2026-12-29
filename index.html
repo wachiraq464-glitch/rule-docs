@@ -1,258 +1,390 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rule Docs</title>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111310">
+  <meta name="description" content="เอกสารกฎ ข้อกำหนด บทลงโทษ และความเป็นส่วนตัวของเซิร์ฟเวอร์">
+  <title>Rulebook — Server Documentation</title>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      color-scheme: dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111310;
+      color: #eff0e9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #969b90;
+      --line: #34382f;
+      --panel: #181b17;
+      --accent: #d8ed91;
     }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #18191c;
-      color: white;
+    * { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; }
+    button, input { font: inherit; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
     }
 
-    header {
-      padding: 25px;
-      border-bottom: 1px solid #333;
-      background: #1f2024;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 28px;
-    }
-
-    header p {
-      color: #aaa;
-      margin-bottom: 0;
-    }
-
-    nav {
+    aside {
       display: flex;
-      gap: 10px;
-      padding: 15px 25px;
-      overflow-x: auto;
-      border-bottom: 1px solid #333;
+      flex-direction: column;
+      padding: 30px 22px;
+      border-right: 1px solid var(--line);
+      background: #141612;
     }
 
-    nav button {
-      background: #25262a;
-      color: #ddd;
-      border: 1px solid #444;
-      border-radius: 10px;
-      padding: 12px 18px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #68714e;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: -.08em;
+    }
+
+    .brand-name { font-size: 12px; font-weight: 700; letter-spacing: .13em; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+
+    .nav-label, .eyebrow {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .nav-label { margin: 30px 8px 12px; }
+
+    nav { display: grid; gap: 4px; }
+
+    .nav-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #c6c9bf;
+      text-align: left;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    nav button:hover {
-      background: #303136;
+    .nav-button:hover { color: #fff; background: #1d211a; }
+    .nav-button[aria-current="page"] {
+      border-color: #454c38;
+      background: #20251b;
+      color: var(--accent);
     }
 
-    main {
-      max-width: 900px;
-      margin: auto;
-      padding: 40px 25px;
-    }
+    .nav-index { width: 20px; color: #7e8576; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .aside-note { margin: auto 8px 0; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.7; }
 
-    .card {
-      background: #202125;
-      border: 1px solid #333;
-      border-radius: 16px;
-      padding: 25px;
-      margin-bottom: 20px;
-    }
+    main { min-width: 0; padding: 42px clamp(24px, 6vw, 88px) 50px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .eyebrow { margin: 0; }
+    .version { color: var(--muted); font-size: 11px; letter-spacing: .06em; }
 
-    h2 {
-      font-size: 32px;
-      margin-top: 0;
-    }
+    .hero { margin: 76px 0 38px; }
+    h1 { margin: 0; font-size: clamp(42px, 6vw, 68px); font-weight: 550; letter-spacing: -.075em; line-height: 1.02; }
+    .hero p:last-child { max-width: 590px; margin: 18px 0 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
 
-    h3 {
-      color: #6ea8ff;
-    }
-
-    li {
-      margin: 10px 0;
-      color: #ddd;
-    }
-
-    .ask {
+    .search {
       display: flex;
       gap: 10px;
-      margin-bottom: 25px;
+      max-width: 760px;
+      margin: 0 0 42px;
     }
 
-    .ask input {
+    .search input {
+      min-width: 0;
       flex: 1;
-      padding: 15px;
-      border-radius: 12px;
-      border: 1px solid #444;
-      background: #151619;
-      color: white;
-      font-size: 16px;
+      padding: 14px 15px;
+      border: 1px solid #454a40;
+      border-radius: 0;
+      outline: none;
+      background: #171a15;
+      color: #f4f5ef;
     }
 
-    .ask button {
-      padding: 15px 20px;
-      border: 0;
-      border-radius: 12px;
-      background: #3478f6;
-      color: white;
+    .search input:focus { border-color: var(--accent); }
+    .search button {
+      padding: 0 19px;
+      border: 1px solid var(--accent);
+      border-radius: 0;
+      background: var(--accent);
+      color: #171a12;
+      font-weight: 650;
       cursor: pointer;
     }
 
-    #answer {
-      color: #aaa;
-      margin-bottom: 20px;
+    .search button:focus-visible, .nav-button:focus-visible, .result-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .search-results {
+      display: none;
+      max-width: 760px;
+      margin: -22px 0 36px;
+      border-top: 1px solid var(--line);
+    }
+
+    .search-results[data-visible="true"] { display: block; }
+    .result-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .result-text { color: #c9cdc2; font-size: 14px; line-height: 1.6; }
+    .result-button { flex: 0 0 auto; padding: 7px 10px; border: 1px solid #454a40; background: transparent; color: var(--accent); cursor: pointer; }
+
+    .content { max-width: 800px; }
+    .content-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    h2 { margin: 0; font-size: 25px; font-weight: 560; letter-spacing: -.045em; }
+    .content-index { color: var(--muted); font-size: 11px; }
+    .section { padding: 24px 0; border-bottom: 1px solid var(--line); }
+    h3 { margin: 0 0 12px; color: var(--accent); font-size: 14px; font-weight: 650; }
+    p { color: #c4c8bd; font-size: 14px; line-height: 1.8; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 9px 0; padding-left: 4px; color: #c4c8bd; font-size: 14px; line-height: 1.7; }
+    .plain-list { padding: 0; list-style: none; }
+    .plain-list li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid #292d26; }
+    .plain-list li:last-child { border: 0; }
+    .bullet { color: var(--accent); }
+    .empty { padding: 22px 0; color: var(--muted); font-size: 14px; }
+
+    footer { max-width: 800px; margin-top: 54px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.7; }
+
+    @media (max-width: 760px) {
+      .layout { display: block; }
+      aside { padding: 18px 16px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0 2px 16px; border: 0; }
+      .nav-label, .aside-note { display: none; }
+      nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+      .nav-button { flex: 0 0 auto; width: auto; padding: 10px; font-size: 12px; }
+      .nav-index { width: auto; }
+      main { padding: 28px 18px 38px; }
+      .hero { margin: 54px 0 28px; }
+      .search { margin-bottom: 34px; }
+      .search button { padding: 0 13px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .nav-button { transition: background-color .15s ease, color .15s ease; }
     }
   </style>
 </head>
-
 <body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">R.</span>
+        <div>
+          <div class="brand-name">RULEBOOK</div>
+          <div class="brand-caption">Server documentation</div>
+        </div>
+      </div>
+      <p class="nav-label">Documentation</p>
+      <nav aria-label="เอกสาร">
+        <button class="nav-button" type="button" data-page="home" aria-current="page"><span class="nav-index">00</span> ภาพรวม</button>
+        <button class="nav-button" type="button" data-page="rules"><span class="nav-index">01</span> กฎเซิร์ฟเวอร์</button>
+        <button class="nav-button" type="button" data-page="penalty"><span class="nav-index">02</span> บทลงโทษ</button>
+        <button class="nav-button" type="button" data-page="privacy"><span class="nav-index">03</span> ความเป็นส่วนตัว</button>
+        <button class="nav-button" type="button" data-page="faq"><span class="nav-index">04</span> คำถามที่พบบ่อย</button>
+      </nav>
+      <p class="aside-note">โปรดอ่านข้อกำหนดก่อนเข้าร่วมเซิร์ฟเวอร์ การดูแลและบทลงโทษเป็นไปตามบริบทของแต่ละเหตุการณ์</p>
+    </aside>
 
-<header>
-  <h1>📘 Rule Docs</h1>
-  <p>กฎและข้อกำหนดของเซิร์ฟเวอร์</p>
-</header>
+    <main>
+      <header class="topline">
+        <p class="eyebrow">Knowledge base / Server policy</p>
+        <span class="version">DOCUMENTATION · TH</span>
+      </header>
 
-<nav>
-  <button onclick="showPage('home')">🏠 หน้าหลัก</button>
-  <button onclick="showPage('rules')">📜 กฎ</button>
-  <button onclick="showPage('penalty')">⚠️ บทลงโทษ</button>
-  <button onclick="showPage('privacy')">🔐 ความเป็นส่วนตัว</button>
-  <button onclick="showPage('faq')">❓ คำถาม</button>
-</nav>
+      <section class="hero">
+        <p class="eyebrow">Guidelines &amp; policies</p>
+        <h1 id="page-title">กติกาที่ชัดเจน<br>อยู่ร่วมกันได้ดี</h1>
+        <p id="page-description">ศูนย์รวมกฎ ข้อกำหนด และแนวทางการดูแลเซิร์ฟเวอร์ เลือกหัวข้อจากเมนูหรือค้นหาคำที่ต้องการได้ทันที</p>
+      </section>
 
-<main>
+      <form class="search" id="search-form" role="search">
+        <input id="search-input" type="search" placeholder="ค้นหากฎหรือข้อกำหนด..." autocomplete="off" aria-label="ค้นหาเอกสาร">
+        <button type="submit">ค้นหา</button>
+      </form>
+      <section class="search-results" id="search-results" aria-live="polite" aria-label="ผลการค้นหา"></section>
 
-  <div class="ask">
-    <input id="question" placeholder="Ask a question...">
-    <button onclick="ask()">→</button>
+      <section class="content" id="content" aria-live="polite"></section>
+
+      <footer>เอกสารนี้เป็นแนวทางการใช้งานเซิร์ฟเวอร์ เนื้อหาอาจมีการปรับปรุงตามความเหมาะสม</footer>
+    </main>
   </div>
 
-  <div id="answer"></div>
+  <script>
+    const pages = {
+      home: {
+        title: 'กติกาที่ชัดเจน อยู่ร่วมกันได้ดี',
+        description: 'ศูนย์รวมกฎ ข้อกำหนด และแนวทางการดูแลเซิร์ฟเวอร์ เลือกหัวข้อจากเมนูหรือค้นหาคำที่ต้องการได้ทันที',
+        heading: 'ภาพรวมเอกสาร',
+        sections: [
+          { title: 'เริ่มต้นที่นี่', body: '<p>ยินดีต้อนรับสู่เอกสารของเซิร์ฟเวอร์ อ่านกฎและข้อกำหนดก่อนเริ่มใช้งาน เพื่อให้ทุกคนอยู่ร่วมกันได้อย่างปลอดภัยและเป็นระเบียบ</p>' },
+          { title: 'หัวข้อในเอกสาร', body: '<ul class="plain-list"><li><span class="bullet">01</span><span>กฎทั่วไป การสื่อสาร และข้อห้าม</span></li><li><span class="bullet">02</span><span>ระดับบทลงโทษและการพิจารณา</span></li><li><span class="bullet">03</span><span>การใช้และการดูแลข้อมูลสมาชิก</span></li><li><span class="bullet">04</span><span>คำตอบสำหรับคำถามที่พบบ่อย</span></li></ul>' }
+        ]
+      },
+      rules: {
+        title: 'กฎเซิร์ฟเวอร์',
+        description: 'ข้อกำหนดสำหรับการสื่อสาร การใช้งาน และความปลอดภัยของสมาชิกทุกคน',
+        heading: 'กฎเซิร์ฟเวอร์',
+        sections: [
+          { title: '1. กฎทั่วไป', body: '<ul><li>ให้เกียรติสมาชิกทุกคน</li><li>ห้ามสแปม</li><li>ห้ามก่อกวนผู้อื่น</li><li>ห้ามแอบอ้างเป็นทีมงาน</li><li>ห้ามส่งรูป 18+</li><li>ห้ามสร้างดราม่า</li><li>กฎบางข้ออาจนำมาใช้ในแชท</li></ul>' },
+          { title: '2. การโฆษณา', body: '<p>ห้ามโฆษณาเซิร์ฟเวอร์หรือบริการอื่นโดยไม่ได้รับอนุญาต</p>' },
+          { title: '3. ความปลอดภัย', body: '<p>ห้ามเผยแพร่ข้อมูลส่วนตัวของผู้อื่นโดยไม่ได้รับอนุญาต</p>' }
+        ]
+      },
+      penalty: {
+        title: 'บทลงโทษ',
+        description: 'การดำเนินการเมื่อพบการกระทำที่ขัดต่อข้อกำหนดของเซิร์ฟเวอร์',
+        heading: 'บทลงโทษ',
+        sections: [
+          { title: 'ระดับการดำเนินการ', body: '<ul><li>Warning — แจ้งเตือน</li><li>Timeout — จำกัดการส่งข้อความชั่วคราว</li><li>Kick — นำออกจากเซิร์ฟเวอร์</li><li>Ban — ระงับการเข้าถึงเซิร์ฟเวอร์</li></ul>' },
+          { title: 'หลักการพิจารณา', body: '<p>บทลงโทษขึ้นอยู่กับความรุนแรงของการกระทำผิดและบริบทของเหตุการณ์ ทีมงานควรพิจารณาข้อมูลที่เกี่ยวข้องก่อนดำเนินการ</p>' }
+        ]
+      },
+      privacy: {
+        title: 'ความเป็นส่วนตัว',
+        description: 'แนวทางการใช้ข้อมูลสมาชิกเพื่อให้บริการและดูแลความปลอดภัยของเซิร์ฟเวอร์',
+        heading: 'Privacy policy',
+        sections: [
+          { title: 'การใช้ข้อมูล', body: '<p>ข้อมูลของสมาชิกจะถูกใช้เท่าที่จำเป็นสำหรับการดูแลเซิร์ฟเวอร์</p><ul><li>รักษาความปลอดภัย</li><li>ตรวจสอบการกระทำผิด</li><li>ให้บริการระบบ</li></ul>' },
+          { title: 'การคุ้มครองข้อมูล', body: '<p>ห้ามเผยแพร่ข้อมูลส่วนตัวของสมาชิกโดยไม่ได้รับอนุญาต และควรจำกัดการเข้าถึงข้อมูลไว้เฉพาะผู้ที่จำเป็นต้องใช้</p>' }
+        ]
+      },
+      faq: {
+        title: 'คำถามที่พบบ่อย',
+        description: 'คำตอบเบื้องต้นเกี่ยวกับกฎและการใช้งานเซิร์ฟเวอร์',
+        heading: 'FAQ',
+        sections: [
+          { title: 'โฆษณาเซิร์ฟเวอร์อื่นได้ไหม?', body: '<p>ไม่ได้ เว้นแต่ได้รับอนุญาตจากทีมงาน</p>' },
+          { title: 'ถ้าถูกลงโทษผิดต้องทำยังไง?', body: '<p>ติดต่อทีมงานเพื่อขอให้ตรวจสอบ พร้อมอธิบายเหตุการณ์และข้อมูลที่เกี่ยวข้อง</p>' },
+          { title: 'กฎเปลี่ยนได้ไหม?', body: '<p>สามารถเปลี่ยนแปลงได้ตามความเหมาะสม ควรตรวจสอบเอกสารนี้เป็นระยะ</p>' }
+        ]
+      }
+    };
 
-  <div id="content"></div>
+    const searchIndex = [
+      { page: 'rules', title: 'ให้เกียรติสมาชิก', text: 'ให้เกียรติสมาชิกทุกคน ห้ามก่อกวนผู้อื่น ห้ามสร้างดราม่า' },
+      { page: 'rules', title: 'สแปม', text: 'ห้ามสแปม ส่งข้อความซ้ำ หรือรบกวนสมาชิก' },
+      { page: 'rules', title: 'การแอบอ้าง', text: 'ห้ามแอบอ้างเป็นทีมงาน' },
+      { page: 'rules', title: 'เนื้อหาไม่เหมาะสม', text: 'ห้ามส่งรูป 18+' },
+      { page: 'rules', title: 'การโฆษณา', text: 'ห้ามโฆษณาเซิร์ฟเวอร์หรือบริการอื่นโดยไม่ได้รับอนุญาต' },
+      { page: 'rules', title: 'ความปลอดภัย', text: 'ห้ามเผยแพร่ข้อมูลส่วนตัวของผู้อื่นโดยไม่ได้รับอนุญาต' },
+      { page: 'penalty', title: 'บทลงโทษ', text: 'Warning Timeout Kick Ban แจ้งเตือน จำกัดการส่งข้อความ นำออก ระงับการเข้าถึง' },
+      { page: 'privacy', title: 'ข้อมูลสมาชิก', text: 'ข้อมูลสมาชิก ความเป็นส่วนตัว รักษาความปลอดภัย ตรวจสอบการกระทำผิด' },
+      { page: 'faq', title: 'การอุทธรณ์', text: 'ถูกลงโทษผิด ติดต่อทีมงาน ขอให้ตรวจสอบ' }
+    ];
 
-</main>
+    const content = document.getElementById('content');
+    const navButtons = [...document.querySelectorAll('[data-page]')];
 
-<script>
+    function renderPage(key) {
+      const page = pages[key] || pages.home;
+      document.getElementById('page-title').textContent = page.title;
+      document.getElementById('page-description').textContent = page.description;
+      content.replaceChildren();
 
-const pages = {
+      const head = document.createElement('div');
+      head.className = 'content-head';
+      const heading = document.createElement('h2');
+      heading.textContent = page.heading;
+      const index = document.createElement('span');
+      index.className = 'content-index';
+      index.textContent = 'SECTION / ' + String(Object.keys(pages).indexOf(key)).padStart(2, '0');
+      head.append(heading, index);
+      content.append(head);
 
-home: `
-<div class="card">
-  <h2>Developer Platform</h2>
-  <p>ยินดีต้อนรับสู่เอกสารของเซิร์ฟเวอร์</p>
-  <p>อ่านกฎและข้อกำหนดต่าง ๆ ได้จากเมนูด้านบน</p>
-</div>
-`,
+      page.sections.forEach((section) => {
+        const block = document.createElement('section');
+        block.className = 'section';
+        const title = document.createElement('h3');
+        title.textContent = section.title;
+        block.append(title);
+        const body = document.createElement('div');
+        body.innerHTML = section.body;
+        block.append(body);
+        content.append(block);
+      });
 
-rules: `
-<div class="card">
-  <h2>📜 กฎเซิร์ฟเวอร์</h2>
+      navButtons.forEach((button) => {
+        if (button.dataset.page === key) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+    }
 
-  <h3>1. กฎทั่วไป</h3>
-  <ul>
-    <li>ให้เกียรติสมาชิกทุกคน</li>
-    <li>ห้ามสแปม</li>
-    <li>ห้ามก่อกวนผู้อื่น</li>
-    <li>ห้ามแอบอ้างเป็นทีมงาน</li>
-    <li>ห้ามส่งรูป18+</li>
-    <li>ห้ามสร้างดราม่า</li>
-    <li>กฎบางข้ออาจนำมาในเเชท</li>
-  </ul>
+    function renderSearch(query) {
+      const results = document.getElementById('search-results');
+      results.replaceChildren();
+      const normalized = query.trim().toLocaleLowerCase('th');
+      if (!normalized) {
+        results.dataset.visible = 'false';
+        return;
+      }
 
-  <h3>2. การโฆษณา</h3>
-  <p>ห้ามโฆษณาเซิร์ฟเวอร์หรือบริการอื่นโดยไม่ได้รับอนุญาต</p>
+      const matches = searchIndex.filter((item) =>
+        (item.title + ' ' + item.text).toLocaleLowerCase('th').includes(normalized)
+      );
 
-  <h3>3. ความปลอดภัย</h3>
-  <p>ห้ามเผยแพร่ข้อมูลส่วนตัวของผู้อื่นโดยไม่ได้รับอนุญาต</p>
-</div>
-`,
+      results.dataset.visible = 'true';
+      if (!matches.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty';
+        empty.textContent = 'ไม่พบหัวข้อที่ตรงกับคำค้น ลองใช้คำอื่น';
+        results.append(empty);
+        return;
+      }
 
-penalty: `
-<div class="card">
-  <h2>⚠️ บทลงโทษ</h2>
+      matches.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'result-row';
+        const text = document.createElement('span');
+        text.className = 'result-text';
+        text.textContent = item.title + ' — ' + item.text;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'result-button';
+        button.textContent = 'เปิดหัวข้อ';
+        button.addEventListener('click', () => {
+          renderPage(item.page);
+          results.dataset.visible = 'false';
+          document.getElementById('search-input').value = '';
+        });
+        row.append(text, button);
+        results.append(row);
+      });
+    }
 
-  <ul>
-    <li>Warning</li>
-    <li>Timeout</li>
-    <li>Kick</li>
-    <li>Ban</li>
-  </ul>
+    navButtons.forEach((button) => {
+      button.addEventListener('click', () => renderPage(button.dataset.page));
+    });
 
-  <p>บทลงโทษขึ้นอยู่กับความรุนแรงของการกระทำผิด</p>
-</div>
-`,
+    document.getElementById('search-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      renderSearch(document.getElementById('search-input').value);
+    });
 
-privacy: `
-<div class="card">
-  <h2>🔐 Privacy Policy</h2>
-
-  <p>ข้อมูลของสมาชิกจะถูกใช้เท่าที่จำเป็นสำหรับการดูแลเซิร์ฟเวอร์</p>
-
-  <h3>การใช้งานข้อมูล</h3>
-  <ul>
-    <li>รักษาความปลอดภัย</li>
-    <li>ตรวจสอบการกระทำผิด</li>
-    <li>ให้บริการระบบ</li>
-  </ul>
-</div>
-`,
-
-faq: `
-<div class="card">
-  <h2>❓ FAQ</h2>
-
-  <h3>โฆษณาเซิร์ฟเวอร์อื่นได้ไหม?</h3>
-  <p>ไม่ได้ เว้นแต่ได้รับอนุญาตจากทีมงาน</p>
-
-  <h3>ถ้าถูกลงโทษผิดต้องทำยังไง?</h3>
-  <p>ติดต่อทีมงานเพื่อขอให้ตรวจสอบ</p>
-
-  <h3>กฎเปลี่ยนได้ไหม?</h3>
-  <p>สามารถเปลี่ยนแปลงได้ตามความเหมาะสม</p>
-</div>
-`
-
-};
-
-function showPage(page) {
-  document.getElementById("content").innerHTML = pages[page];
-}
-
-function ask() {
-
-  const q = document.getElementById("question").value.toLowerCase();
-
-  let answer = "ไม่พบข้อมูลในเอกสาร";
-
-  if (q.includes("โฆษณา")) {
-    answer = "ห้ามโฆษณาเซิร์ฟเวอร์หรือบริการอื่นโดยไม่ได้รับอนุญาต";
-  }
-
-  if (q.includes("สแปม")) {
-    answer = "ห้ามสแปมหรือส่งข้อความซ้ำจนรบกวนผู้อื่น";
-  }
-
-  if (q.includes("บทลงโทษ") || q.includes("โดนอะไร")) {
-    answer = "บทลงโทษอาจเป็น Warning, Timeout, Kick หรือ Ban";
-  }
-
-  document.getElementById("answer").innerText = "🤖 " + answer;
-}
-
-showPage("home");
-
-</script>
-
+    renderPage('home');
+  </script>
 </body>
 </html>
